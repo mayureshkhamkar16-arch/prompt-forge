@@ -1,6 +1,6 @@
 # prompt-forge
 
-**A Claude Code / Claude.ai skill that turns one sentence into a production-grade prompt — for the exact model you're targeting, in the exact format that model prefers, with test cases.**
+**A Claude Code / Claude.ai skill that turns one sentence into a production-grade prompt for the exact model you're targeting, in the exact format that model prefers, with test cases.**
 
 ```
 "write a prompt for Veo 3.1 for a 9:16 reel of a watch rotating on glass"
@@ -21,14 +21,14 @@ one copy-paste-ready prompt · why-it-works bullets · 3 test cases · settings 
 
 Every model has its own prompting physics. Claude loves XML + data-first + instruction-last. GPT-5.x likes developer+user split and tight constraints. Gemini wants explicit structure and parallel examples. Midjourney weighs earlier words more. Veo 3.1 needs audio **named**. Higgsfield cares more about the **preset** than the prompt. Suno breaks on artist names. ElevenLabs v3 lives in audio tags.
 
-Most "prompt engineering" posts collapse all of that into one template and ship it. This skill doesn't. It carries evidence-graded rules per model (A = vendor doc, B = measured, C = practitioner, X = myth) and writes the prompt in the shape the chosen model actually responds to — nothing more, nothing less.
+Most "prompt engineering" posts collapse all of that into one template and ship it. This skill doesn't. It carries evidence-graded rules per model (A = vendor doc, B = measured, C = practitioner, X = myth) and writes the prompt in the shape the chosen model actually responds to nothing more, nothing less.
 
 ## What you get, every time
 
 1. **One prompt**, copy-paste ready, `{{VARIABLES}}` only where you must fill.
-2. **Why it works** — 5 bullets tied to rule IDs (`CL-04`, `MD-06`, …).
-3. **Test it** — 3 inputs (normal, edge, adversarial) + pass/fail.
-4. **Settings line** — effort / thinking / temperature / size / seconds / aspect, whatever the target expects.
+2. **Why it works** - 5 bullets tied to rule IDs (`CL-04`, `MD-06`, …).
+3. **Test it** - 3 inputs (normal, edge, adversarial) + pass/fail.
+4. **Settings line** - effort / thinking / temperature / size / seconds / aspect, whatever the target expects.
 
 Written in the user's **5-part format**: `Role → Reference/context → Examples → Pain-point explanation → Critical instructions last`. See `references/01-five-part-format.md`.
 
@@ -60,8 +60,8 @@ Upload the folder as a skill from Settings → Capabilities → Skills.
 
 ### Companion skills (recommended, co-run)
 This skill is best with two companions loaded in the same session:
-- **`ponytail`** — keeps the generated prompt itself minimal (no decorative lines, no "for later" slots).
-- **`caveman`** — keeps the chat around the prompt ultra-dense (no filler, no re-explanation).
+- **`ponytail`** - keeps the generated prompt itself minimal (no decorative lines, no "for later" slots).
+- **`caveman`** - keeps the chat around the prompt ultra-dense (no filler, no re-explanation).
 
 If either is missing, prompt-forge will say so in one line and proceed. Install both for best results.
 
