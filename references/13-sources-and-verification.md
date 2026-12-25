@@ -27,6 +27,18 @@
 | CLAUDE.md/rules best practices | techsy.io | REPORTED (author experience) |
 | Prompt-injection layered defence | MLflow article (excerpt) | REPORTED |
 
+## Agent capabilities (2026-12-24, for `14`)
+| Claim area | Source | Status |
+|---|---|---|
+| Claude Code subagent frontmatter (`model`, `isolation: worktree` from default branch, `maxTurns`, `autoCompactWindow`), spawn depth and concurrency env vars | code.claude.com/docs/en/sub-agents | VERIFIED (fetched) |
+| Claude Code `/advisor` deprecated, off 2027-01-05 (AWS Marketplace Enterprise 2027-01-20), vendor advice: one strong model via `/model` | code.claude.com/docs/en/advisor | VERIFIED (fetched) |
+| Claude Code `/compact`, auto-compact window, worktrees | code.claude.com/docs/en/context-window, /worktrees | REPORTED (search summary of official page) |
+| Claude API server-side compaction `compact_20260112` beta; advisor tool `advisor_20260301` beta | platform.claude.com compaction and advisor-tool pages | REPORTED |
+| Codex subagents, custom TOML agents, concurrency cap, `/compact`, auto compaction, Codex-managed worktrees | developers.openai.com/codex/subagents, /config-reference, /glossary | REPORTED |
+| Gemini CLI subagents (`model`, `max_turns`, `timeout_mins`), `/compress`, model routing | github.com/google-gemini/gemini-cli docs | REPORTED |
+| Copilot CLI custom agents as subagents, depth caps, `/compact`, `modelPolicy` | docs.github.com Copilot CLI pages | REPORTED |
+| Cursor subagents, worktree per parallel agent, `/multitask` | cursor.com/docs/context/subagents, changelog 2026-04-24 | REPORTED |
+
 ## NOT verified (treat as hypotheses)
 Llama-specific current prompt guidance · Grok/xAI official prompting docs · Perplexity API prompt guidance · Qwen · Runway/Kling/Veo official docs · Cursor official rules docs · Copilot instructions docs · exact GPT-5.6 numbers · Midjourney official V8 docs · Suno official docs · Flux/SD.
 
@@ -37,5 +49,6 @@ platform.claude.com/docs (prompting best practices, model pages, migration guide
 1. Note today's date. 2. WebSearch (`extended`) "<model> prompting guide official <month year>". 3. WebFetch the vendor doc; compare with the adapter rules; note changed defaults (verbosity, thinking, params, deprecated features). 4. Adjust the prompt; mark rule UNVERIFIED if only blogs support it. 5. Tell the user in one line what you checked.
 
 ## Changelog
+2026-12-24 — Agent power words: `references/14`, `templates/15`, PW_* lint checks with `scripts/test_prompt_lint.py`, `--target orchestration` scaffold, gold G11 to G13, tests T13 to T16, workflow step 5 and the `Power words:` output line.
 2026-12-02 — Media adapter (`07-media-ai.md`) refreshed with the current public-model landscape; Sora 2 moved to a legacy section following OpenAI's product retirement; companion-skill workflow (`ponytail`, `caveman`) documented in `SKILL.md`; sources log updated.
 2026-10-17 — Initial release.

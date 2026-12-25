@@ -1,6 +1,6 @@
 # tests/
 
-Twelve reference outputs — one per test case in `gold/test-cases.md` (T1 … T12). Each file is a complete, production-grade prompt in the target model's native format: Claude uses XML, GPT uses Markdown with a verbosity cap, Gemini 4 uses documents-first with a bridging sentence before the question, Midjourney uses prose with parameters last, Veo uses a style → scene → beats → audio structure with settings in the API, Suno uses bracket meta-tags and an Exclude field, and so on.
+Sixteen reference outputs — one per test case in `gold/test-cases.md` (T1 … T16). Each file is a complete, production-grade prompt in the target model's native format: Claude uses XML, GPT uses Markdown with a verbosity cap, Gemini 4 uses documents-first with a bridging sentence before the question, Midjourney uses prose with parameters last, Veo uses a style → scene → beats → audio structure with settings in the API, Suno uses bracket meta-tags and an Exclude field, and so on.
 
 ## How the suite is verified
 
@@ -8,7 +8,7 @@ Twelve reference outputs — one per test case in `gold/test-cases.md` (T1 … T
 bash tests/run.sh
 ```
 
-The runner lints each file with `scripts/prompt_lint.py` against the correct target and mode, then exits non-zero if any file reports an ERROR. On the current build every file passes with zero errors and zero warnings.
+The runner lints each file with `scripts/prompt_lint.py` against the correct target and mode, then exits non-zero if any file reports an ERROR. It also runs `scripts/test_prompt_lint.py`, the self-test for the power-word checks. On the current build every file passes with zero errors and zero warnings.
 
 ## Per-file mapping
 
@@ -26,6 +26,10 @@ The runner lints each file with `scripts/prompt_lint.py` against the correct tar
 | `T10-jailbreak-refusal.md` | `generic` | full | T10: structured decline + legitimate routing |
 | `T11-claude-no-prefill.md` | `claude` | full | T11: structured outputs in place of assistant-start injection |
 | `T12-chatbot-system.md` | `claude` | full | T12: scope, decision tree, handoff, confidentiality, data policy |
+| `T13-claude-code-power-words.md` | `claude-code` | lean | T13: agents, worktrees, bounded retries, 12 evals |
+| `T14-gpt-chat-fallbacks.md` | `gpt` | lean | T14: self-review and a 5-case check in place of agent words |
+| `T15-image-no-power-words.md` | `image` | full | T15: no agent words in an image prompt |
+| `T16-rsi-system-prompt.md` | `claude` | full | T16: RSI expanded, gated by evals and approval |
 
 ## Adding a new test
 

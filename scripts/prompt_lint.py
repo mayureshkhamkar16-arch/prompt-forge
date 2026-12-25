@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """prompt_lint.py - lint a prompt against the prompt-forge 5-part format and model traps.
 
-Usage: python3 prompt_lint.py FILE [--target claude|claude-opus5|gpt|gemini|gemini4|generic|image|video|music|voice|agent] [--mode full|lean] [--json]
+Usage: python3 prompt_lint.py FILE [--target claude|claude-opus5|claude-code|codex|gemini-cli|copilot-cli|cursor|gpt|gemini|gemini4|generic|image|video|music|voice|agent] [--mode full|lean] [--json]
 Exit code 1 if any ERROR. Stdlib only.
 """
 import argparse, json, re, sys
@@ -30,6 +30,78 @@ def last(t, pats):
             best = m.start() if best is None or m.start() > best else best
     return best
 
+# --- agent power words (references/14): word regex, proof-of-limit regexes (all must match near the word), capability
+_N = r"(\d+|VAR)"
+POWER_WORDS = [
+    ("swarm", r"\bswarm\b(?! of (?!agents|sub))|\bparallel agents?\b|\bagents? in parallel\b",
+     [r"(up to|max(imum)?|at most)\s+" + _N + r"|\b" + _N + r" (parallel )?agents\b", r"same file|independent|own (file|part|worktree)"], "subagent"),
+    ("compaction", r"\bcompaction\b|/compact\b|\bcompact (the |your )?(context|conversation|session)\b|\bcontext (fills|window fills)\b",
+     [r"(save|write|store)[^.\n]{0,80}(file|\.md|\.json|state|VAR)"], None),
+    ("model routing", r"\bmodel[- ]routing\b|\broute (each|tasks?|work) to (a |the )?(model|smaller)|\buse \S+ for search\b",
+     [r"\bfor\b", r"(small|mid|top|haiku|sonnet|opus|fable|flash|pro|mini|nano|VAR)[^.\n]{0,120}(small|mid|top|haiku|sonnet|opus|fable|flash|pro|mini|nano|VAR)"], "model"),
+    ("rsi", r"\bRSI\b|recursive self[- ]improvement|self[- ]improving (agent|prompt|loop|system)|\bimprovement to these instructions\b",
+     [r"eval", r"approv"], None),
+    ("sub-agent roles", r"\bsub-?agent roles?\b|\broles?:\s*(researcher|planner|builder|tester|reviewer|orchestrator)\b",
+     [r"\breturns?\b"], "subagent"),
+    ("spawn", r"\bspawn\w*\b[^.\n]{0,60}\b(sub-?)?(agents?|builders?|testers?|reviewers?|researchers?)\b",
+     [r"only when|stop condition|\blimit\b|(max(imum)?|at most|up to)\s+" + _N], "subagent"),
+    ("token efficiency", r"token[- ]efficien\w*|to save tokens|\bsave tokens\b",
+     [r"(never|do not|don't) (skip|trade) (a |the )?(checks?|tests?)|never trade a check"], None),
+    ("self-healing", r"self[- ]heal\w*|fix (it|the root cause)[^.\n]{0,20}re-?run",
+     [r"(max(imum)?|at most|up to)\s+" + _N + r"\s*(attempts|tries|retries|times)|\b" + _N + r" (attempts|tries|retries)\b"], None),
+    ("factory", r"\b(agent|software|build)[- ]factory\b|\buse (a |the )?factory\b(?! (function|method|pattern|class))|\bstage check\b|do not advance",
+     [r"\buntil\b|\bgate\b|\bpasses\b"], None),
+    ("orchestrator", r"\borchestrator\b|\borchestrat(e|es|ing)\b[^.\n]{0,40}\bagents?\b",
+     [r"\bmerge|one (final |merged )?answer"], None),
+    ("worktree", r"\bwork ?trees?\b",
+     [r"\bbranch|\bmerge"], "worktree"),
+    ("evals", r"\bevals\b|\beval (set|suite|cases?)\b|\btest cases and report the pass rate\b",
+     [_N + r" (test )?cases|pass rate|pass (or|/) fail|evals (all )?(pass|improve)"], None),
+    ("advisor", r"/advisor\b|\bconsult\b[^.\n]{0,40}\badvisor\b|\badvisor (model|agent|tool)\b|\buse (an |the )?advisor\b",
+     [r"only (before|when|at)|at most|max(imum)?\s+" + _N], "advisor"),
+]
+AGENT_TARGETS = {"claude-code", "codex", "gemini-cli", "copilot-cli", "cursor", "agent"}
+WORKTREE_TARGETS = {"claude-code", "codex", "cursor", "agent"}
+
+def power_words(nofence):
+    """Return [(word, first match start)] for every power word present."""
+    found = []
+    trading = re.search(r"\b(MACD|overbought|oversold|candlestick|trad(er|ing)|stocks?)\b", nofence, re.I)
+    for word, rx, _, _ in POWER_WORDS:
+        if word == "rsi" and trading:  # RSI is also a trading indicator
+            continue
+        m = re.search(rx, nofence, re.I)
+        if m:
+            found.append((word, m.start()))
+    return found
+
+def lint_power_words(nofence, target, add):
+    found = power_words(nofence)
+    if not found:
+        return
+    spec = {w: (rx, needs, cap) for w, rx, needs, cap in POWER_WORDS}
+    for word, pos in found:
+        rx, needs, cap = spec[word]
+        # the limit may sit near any mention (a failure-mode bullet often comes before the rule line)
+        windows = [nofence[max(0, m.start() - 200): m.start() + 500] for m in re.finditer(rx, nofence, re.I)]
+        if not any(all(re.search(n, w, re.I) for n in needs) for w in windows):
+            add("WARN", "PW_NO_LIMIT", f"power word '{word}' without its behavior or limit; use the prompt line in references/14")
+        if word == "rsi" and re.search(r"\bRSI\b", nofence) and not re.search(r"recursive self[- ]improvement", nofence, re.I):
+            add("WARN", "PW_RSI_EXPAND", "'RSI' not expanded; write 'RSI (recursive self-improvement)' on first use")
+        if cap == "subagent" and target not in AGENT_TARGETS:
+            add("WARN", "PW_UNSUPPORTED", f"'{word}' needs sub-agents; target '{target}' may not have them: use the fallback line in references/14 or set --target to the agent tool")
+        if cap == "worktree" and target not in WORKTREE_TARGETS:
+            add("WARN", "PW_UNSUPPORTED", f"'worktree' not documented for target '{target}': use 'one agent writes at a time' (references/14)")
+        if cap == "model" and target not in AGENT_TARGETS:
+            add("WARN", "PW_UNSUPPORTED", f"model routing in a prompt for '{target}' cannot switch models: set the model in settings or route in code")
+        if cap == "advisor":
+            if target == "claude-code":
+                add("WARN", "PW_DEPRECATED", "Claude Code /advisor is deprecated (off 2027-01-05); use one strong model via /model or the fallback line")
+            elif target not in AGENT_TARGETS and not target.startswith("claude"):
+                add("WARN", "PW_UNSUPPORTED", f"no advisor feature documented for '{target}': use the fallback review line (references/14)")
+    if len(found) > 7:
+        add("INFO", "PW_MANY", f"{len(found)} power words; PW-01 says usually 2 to 5, keep only the ones the task needs")
+
 def lint(text, target="generic", mode="full"):
     res = []
     add = lambda lvl, code, msg: res.append({"level": lvl, "code": code, "msg": msg})
@@ -54,6 +126,8 @@ def lint(text, target="generic", mode="full"):
 
     if media:
         # media prompts: lighter checks
+        if power_words(nofence):
+            add("WARN", "PW_MEDIA", "agent power words in a media prompt; media tools use none (references/14 PW-01)")
         if target == "image" and not re.search(r"(--ar|aspect|ratio|16:9|9:16|1:1|4:5)", body, re.I):
             add("WARN", "NO_AR", "no aspect ratio / --ar stated")
         if target == "video" and not re.search(r"(\d+\s?(s|sec|seconds)\b|duration|seconds)", body, re.I):
@@ -163,6 +237,7 @@ def lint(text, target="generic", mode="full"):
         last_line = [l for l in nofence.strip().splitlines() if l.strip()][-1] if nofence.strip() else ""
         if crit is not None and len(nofence) > 6000 and not re.search(r"based on (the )?(information|context|documents?) above", low):
             add("INFO", "GEMINI_BRIDGE", "long context: add 'Based on the information above,' before the final question")
+    lint_power_words(nofence, target, add)
     return res
 
 def main():
