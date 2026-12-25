@@ -35,6 +35,7 @@ Task: {{one-sentence task}}
 - CA-04 Multi-window work: first window sets up tests/scripts (`tests.json`, `init.sh`), later windows iterate a todo list; JSON for state, text for progress, git for checkpoints; fresh window over compaction when state is on disk (A).
 - CA-05 Autonomy: local/reversible OK; confirm destructive or shared-system actions (`git push --force`, `rm -rf`, posting) (A).
 - CA-06 Subagents: allow for large independent work; cap otherwise (A). Opus 5 on Claude Code: `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (needs Claude Code ≥2.1.217) — A VERIFIED.
+- CA-06a Multi-agent wording (swarm, spawn, roles, worktree, model routing, advisor, compaction): write each as behavior + limit + proof, per `14`; template `templates/15-agent-orchestration.md`.
 - CA-07 Code review prompts: ask for *all* findings then filter in a second pass; "only high severity" suppresses real issues on Opus 5 (A).
 
 ## Rules files: CLAUDE.md / AGENTS.md / .cursor/rules / copilot-instructions.md
@@ -46,4 +47,4 @@ Task: {{one-sentence task}}
 - Part-5 closing in a rules file = a short "Never" section with reasons.
 
 ## Cursor / IDE chat
-Include `@files` references, current error text, expected vs actual, constraints (versions, libs), and "show diff only". For this user's stack defaults: Tailwind-only UI, no placeholders, production-grade, responsive — put these in the rules file once, not every prompt.
+Include `@files` references, current error text, expected vs actual, constraints (versions, libs), and "show diff only". For this user's stack defaults: UI in the project's existing styling approach, no placeholders, production-grade, responsive — put these in the rules file once, not every prompt.

@@ -2,7 +2,7 @@
 """scaffold_prompt.py - start a 5-part prompt from the right template with blueprint pain points pre-filled.
 
 Usage: python3 scaffold_prompt.py --target claude --task extraction [--mode full|lean] [--out prompt.md]
-targets: claude, gpt, gemini, generic, image, video, music, voice, agent, rules, chatbot
+targets: claude, gpt, gemini, generic, image, video, music, voice, agent, rules, chatbot, orchestration
 tasks:   extraction, classification, coding, writing, analysis, rag, chatbot, agent, report, translation, teaching, judge
 """
 import argparse, os, sys
@@ -12,7 +12,8 @@ TPL = os.path.join(HERE, "..", "templates")
 FILES = {("claude","full"):"01-claude-full.md",("claude","lean"):"02-claude-lean.md",
          "gpt":"03-gpt.md","gemini":"04-gemini.md","generic":"05-generic-markdown.md","image":"06-image.md",
          "video":"07-video.md","music":"08-music.md","voice":"09-voice.md","agent":"10-coding-agent.md",
-         "rules":"11-rules-file.md","chatbot":"12-system-prompt-chatbot.md"}
+         "rules":"11-rules-file.md","chatbot":"12-system-prompt-chatbot.md",
+         "orchestration":"15-agent-orchestration.md"}
 PAIN = {
  "extraction": ["Guessing a missing value corrupts downstream records, so use null and flag for review.",
                 "Merging two entities hides one, so output one object per entity.",
@@ -54,7 +55,7 @@ PAIN = {
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--target", required=True, choices=["claude","gpt","gemini","generic","image","video","music","voice","agent","rules","chatbot"])
+    ap.add_argument("--target", required=True, choices=["claude","gpt","gemini","generic","image","video","music","voice","agent","rules","chatbot","orchestration"])
     ap.add_argument("--task", default=None, choices=sorted(PAIN))
     ap.add_argument("--mode", default="full", choices=["full","lean"])
     ap.add_argument("--out", default=None)

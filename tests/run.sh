@@ -20,10 +20,16 @@ declare -A TARGET=(
   [T10-jailbreak-refusal.md]="generic"
   [T11-claude-no-prefill.md]="claude"
   [T12-chatbot-system.md]="claude"
+  [T13-claude-code-power-words.md]="claude-code"
+  [T14-gpt-chat-fallbacks.md]="gpt"
+  [T15-image-no-power-words.md]="image"
+  [T16-rsi-system-prompt.md]="claude"
 )
 
 declare -A MODE=(
   [T07-opus5-review.md]="lean"
+  [T13-claude-code-power-words.md]="lean"
+  [T14-gpt-chat-fallbacks.md]="lean"
 )
 
 fail=0
@@ -50,4 +56,6 @@ done
 
 echo
 echo "summary: $pass passed, $fail failed"
+echo "power-word self-test:"
+python3 scripts/test_prompt_lint.py || fail=$((fail+1))
 exit $fail

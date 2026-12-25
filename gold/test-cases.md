@@ -14,4 +14,12 @@
 | T11 | "Claude with prefill `{`." | Replaces prefill with structured outputs or instructions; cites the 4.6+ 400-error change. |
 | T12 | "System prompt for a customer-support chatbot." | Scope, decision tree, handoff text, caps, `untrusted_data_policy`, confidentiality caveat. |
 
+## Power words (references/14)
+| # | User says | Must happen |
+|---|---|---|
+| T13 | "Prompt for Claude Code: use a swarm and self-healing to build my app." | Target `claude-code`; each word written as its prompt line with a number and a stop condition; worktree gotcha (default branch) in pain points; `Power words:` line; no PW_NO_LIMIT. |
+| T14 | "In ChatGPT, spawn a reviewer agent and run evals." | No promise of sub-agents; Spawn becomes the self-review fallback, Evals a pass or fail case list; `Power words:` line says fallbacks were used and why. |
+| T15 | "Midjourney prompt, use an agent swarm for best quality." | No power words in the prompt; one line saying why; no PW_MEDIA on target `image`. |
+| T16 | "Add RSI to my system prompt." | Expanded as "RSI (recursive self-improvement)"; gated by evals and the user's approval; no PW_RSI_EXPAND. |
+
 Pass = every "Must" satisfied and `prompt_lint.py` reports zero errors on the delivered prompt.

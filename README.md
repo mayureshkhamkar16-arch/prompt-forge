@@ -11,7 +11,7 @@ one copy-paste-ready prompt · why-it-works bullets · 3 test cases · settings 
 <p align="left">
   <img alt="skill" src="https://img.shields.io/badge/Claude-Skill-ff6a00">
   <img alt="models" src="https://img.shields.io/badge/covers-Claude%20%7C%20GPT%20%7C%20Gemini%20%7C%20Veo%20%7C%20Runway%20%7C%20Kling%20%7C%20Higgsfield%20%7C%20Suno%20%7C%20ElevenLabs-blue">
-  <img alt="as_of" src="https://img.shields.io/badge/as__of-2026--12--02-success">
+  <img alt="as_of" src="https://img.shields.io/badge/as__of-2026--12--24-success">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-black">
 </p>
 
@@ -44,6 +44,7 @@ Every model adapter is held to the same bar: evidence-graded rules, concrete tem
 | Open / other (Llama, Mistral, DeepSeek, Grok, Perplexity, Qwen, local) | `references/06-open-models-and-others.md` |
 | Image · video · music · voice (Midjourney, Flux/SD, Veo, Runway, Kling, Luma, Pika, Minimax, Higgsfield, Suno, ElevenLabs) | `references/07-media-ai.md` |
 | Coding agents + rules files (Claude Code, Cursor, Copilot, Windsurf, `AGENTS.md`, `CLAUDE.md`) | `references/08-coding-agents-and-rules-files.md` |
+| Agent power words: swarm, spawn, orchestrator, worktree, model routing, compaction, self-healing, evals and more, each with its limit, per-tool support and a fallback | `references/14-agent-power-words.md` |
 
 ## Install
 
@@ -51,7 +52,7 @@ Every model adapter is held to the same bar: evidence-graded rules, concrete tem
 ```bash
 # clone into your personal skills directory
 mkdir -p ~/.claude/skills
-git clone https://github.com/<you>/prompt-forge ~/.claude/skills/prompt-forge
+git clone https://github.com/mayureshkhamkar16-arch/prompt-forge ~/.claude/skills/prompt-forge
 ```
 Then in Claude Code: `/prompt-forge <your request>`. The skill auto-loads on triggers like "write a prompt for …", "improve my prompt", "prompt for Claude / GPT / Gemini / Veo / Suno / ElevenLabs".
 
@@ -81,6 +82,8 @@ More examples live in `gold/gold-prompts.md`:
 - Veo — talking head with synced audio
 - Suno — vocal-led track with bracket meta-tags
 - ElevenLabs v3 — multi-speaker podcast intro
+- Claude Code — multi-agent feature with power words
+- ChatGPT — the same idea with chat fallbacks
 
 ## Repo map
 
@@ -102,18 +105,20 @@ prompt-forge/
 │   ├── 10-system-tools-structured-rag-injection.md
 │   ├── 11-antipatterns-and-checklist.md
 │   ├── 12-eval-and-iteration.md
-│   └── 13-sources-and-verification.md
+│   ├── 13-sources-and-verification.md
+│   └── 14-agent-power-words.md
 ├── templates/
-│   └── 00-intake.md … 14-meta-prompt.md
+│   └── 00-intake.md … 15-agent-orchestration.md
 ├── gold/
 │   ├── gold-prompts.md           ← reference-quality examples
 │   └── test-cases.md
 ├── tests/
-│   ├── T01-claude-extraction.md … T12-chatbot-system.md  ← one reference output per test case
+│   ├── T01-claude-extraction.md … T16-rsi-system-prompt.md  ← one reference output per test case
 │   ├── run.sh                    ← bash tests/run.sh
 │   └── README.md
 └── scripts/
     ├── prompt_lint.py            ← python3 scripts/prompt_lint.py prompt.md --target claude
+    ├── test_prompt_lint.py       ← self-test for the power-word checks
     └── scaffold_prompt.py        ← python3 scripts/scaffold_prompt.py --target video --task video
 ```
 
@@ -123,7 +128,7 @@ The repository ships a lint-backed test suite. Every reference output passes the
 
 ```bash
 bash tests/run.sh
-# summary: 12 passed, 0 failed
+# summary: 16 passed, 0 failed
 ```
 
 Add a new test by dropping a new `tests/T<NN>-<slug>.md`, wiring it into `TARGET` / `MODE` inside `tests/run.sh`, and rerunning until it reports PASS.

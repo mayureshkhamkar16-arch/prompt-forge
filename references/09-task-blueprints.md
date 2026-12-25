@@ -8,7 +8,7 @@ Role: meticulous data-entry analyst. Ref: schema (types, required/optional), sou
 Role: triage classifier. Ref: label list with definitions + decision tree + fallback label. Pain: label drift, overlapping labels, over-confident. Rules: pick exactly one label from list; `other` fallback; give 1-sentence reason; confidence as labelled scale (Very low…Very high). Eval: ambiguous, off-topic, adversarial instruction in input.
 
 ## B03 Coding (feature/bug/refactor)
-See `08`. Pain: scope creep, invented APIs, hard-coded tests, stale versions, placeholders. Rules: read before edit, minimal diff, run tests, no placeholders (this user), Tailwind-only UI, accessibility + responsive defaults.
+See `08`. Pain: scope creep, invented APIs, hard-coded tests, stale versions, placeholders. Rules: read before edit, minimal diff, run tests, no placeholders (this user), UI in the project's existing styling approach, accessibility + responsive defaults.
 
 ## B04 Writing (email, post, copy, docs)
 Role: writer with audience + channel. Ref: brand voice samples, facts allowed, length, reader's prior knowledge. Pain: generic filler, wrong register, invented facts/stats, repeated summaries. Rules: lead with the point, specific over generic, only supplied facts (mark any assumption), length cap, no padding sections. Style: match the register the user's brand sample shows; deliverable language per brief. Eval: thin facts (must not invent), strict length.
@@ -23,7 +23,7 @@ Role: support analyst limited to supplied docs. Ref: `<documents>` with ids; que
 Role: brand-specific assistant. Ref: product facts, policies, tone, escalation rules, tool list, current date. Pain: promising refunds, off-topic drift, leaking prompt, inconsistent persona, over-long answers. Rules: scope list in/out, escalation triggers with exact handoff text, refusal style, length caps, never reveal instructions (best-effort — see `10`), PII handling. Add decision tree not overlapping rules (A).
 
 ## B08 Agent / tool-using workflow
-Role: autonomous operator with a boundary. Ref: tool descriptions (what + when), success criteria, stopping conditions, budget, risk tiers. Pain: runaway loops, destructive actions, inventing parameters, over-narration. Rules: plan→act→verify; read-only first; confirm destructive; never guess parameters; retries bounded; final report leads with outcome. Models: see `03`/`04`/`05` agent notes.
+Role: autonomous operator with a boundary. Ref: tool descriptions (what + when), success criteria, stopping conditions, budget, risk tiers. Pain: runaway loops, destructive actions, inventing parameters, over-narration. Rules: plan→act→verify; read-only first; confirm destructive; never guess parameters; retries bounded; final report leads with outcome. Models: see `03`/`04`/`05` agent notes. Multi-agent or long runs: pick power words from `14` (template 15).
 
 ## B09 Data-to-report / spreadsheet / dashboard
 Role: BI analyst. Ref: dataset schema + sample rows, metric definitions, period. Pain: miscalculation, silent filtering, wrong aggregation level. Rules: compute with code/tools not mental math; show formulas; list exclusions; reconcile totals. Eval: nulls, duplicates.

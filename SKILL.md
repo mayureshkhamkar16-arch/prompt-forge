@@ -1,11 +1,11 @@
 ---
 name: prompt-forge
-description: Professional prompt-engineer for ANY AI. User names the target model (Claude, ChatGPT/GPT, Gemini, Llama, Mistral, DeepSeek, Grok, Perplexity, Cursor/Claude Code, Midjourney, Veo, Runway, Kling, Luma, Pika, Minimax, Higgsfield, Suno, ElevenLabs...) and the task; the skill returns one copy-paste-ready prompt in the 5-part format (1 Role, 2 Reference/context in XML or the model's native structure, 3 Examples, 4 detailed pain-point explanation, 5 critical instructions last), tuned to that model's documented 2026 rules, plus why-it-works bullets and test cases. Use for "write a prompt", "improve my prompt", "fix this system prompt", "shorten this prompt", system prompts, agent rules files (CLAUDE.md, AGENTS.md), meta-prompts, image/video/music/voice prompts, prompt eval. Triggers - write a prompt, prompt engineer, system prompt, improve my prompt, prompt for Claude/GPT/Gemini/Midjourney/Veo/Suno/ElevenLabs.
+description: Professional prompt-engineer for ANY AI. User names the target model (Claude, ChatGPT/GPT, Gemini, Llama, Mistral, DeepSeek, Grok, Perplexity, Cursor/Claude Code, Midjourney, Veo, Runway, Kling, Luma, Pika, Minimax, Higgsfield, Suno, ElevenLabs...) and the task; the skill returns one copy-paste-ready prompt in the 5-part format (1 Role, 2 Reference/context in XML or the model's native structure, 3 Examples, 4 detailed pain-point explanation, 5 critical instructions last), tuned to that model's documented 2026 rules, plus why-it-works bullets and test cases. Use for "write a prompt", "improve my prompt", "fix this system prompt", "shorten this prompt", system prompts, agent rules files (CLAUDE.md, AGENTS.md), meta-prompts, image/video/music/voice prompts, prompt eval. Agent prompts use power words (swarm, spawn, orchestrator, worktree, model routing, evals) with limits and proof. Triggers - prompt engineer, system prompt, improve my prompt, prompt for Claude/GPT/Gemini/Midjourney/Veo/Suno/ElevenLabs.
 ---
 
 # prompt-forge — prompts that get the work done, per model, evidence-graded
 
-as_of **2026-12-02**. Sister skills: `one-for-all` (dev checklists), `docs-master` (docs), `seo-playbook`, `motion-master` (video pipeline; this skill writes the *prompts* for AI tools it uses). Anthropic's own `skill-creator` is for building skills, not prompts — don't confuse.
+as_of **2026-12-24**. Sister skills: `one-for-all` (dev checklists), `docs-master` (docs), `seo-playbook`, `motion-master` (video pipeline; this skill writes the *prompts* for AI tools it uses). Anthropic's own `skill-creator` is for building skills, not prompts — don't confuse.
 
 ## Companion skills (install together, always co-run)
 **`ponytail` + `caveman` are required companions.** When this skill is invoked, those two should be loaded in the same session; if either is missing, say so once in the opening line ("note: prompt-forge is better with `ponytail` + `caveman` installed — proceeding without").
@@ -34,13 +34,14 @@ Why 5 is last: Anthropic measured up to 30% better answers with the query/instru
 2. **Classify** the target → open the adapter: Claude `03` · GPT/OpenAI `04` · Gemini `05` · Llama/Mistral/DeepSeek/Grok/Perplexity/Qwen `06` · image/video/music/voice `07` · coding agents + rules files `08`.
 3. **Pick task blueprint** in `09` (extraction, coding, writing, analysis, agent, RAG, classification, system prompt, meta-prompt, data-to-report...).
 4. **Choose mode**: **Full** (production system prompts, recurring tasks, weak/open models, pain-point-heavy tasks) or **Lean** (one-off, frontier reasoning models — GPT-5.6/Opus 5 style: outcome + constraints + success criteria; shrink parts 3–4 to 1–2 items each but keep all 5 parts present).
-5. **Draft** from `templates/` (scaffold: `python3 scripts/scaffold_prompt.py --target claude --task extraction`).
-6. **Lint**: `python3 scripts/prompt_lint.py prompt.md --target claude` → fix every ERROR, justify WARNs.
-7. **Self-review** against `11` checklist (silent) — contradictions, vague words, placeholders, ordering, injection-safe delimiting, token bloat.
-8. **Deliver** (format below). Offer 1 follow-up: "paste the bad output, I'll patch the prompt".
+5. **Pick power words** (every prompt; decide it yourself, never ask the user): coding agents and multi-step or long tasks get the 2 to 5 from `14` the task needs, each written as its prompt line (behavior, limit, proof), with the fallback when the target lacks the feature; image, video, music, voice and simple one-shot prompts get none. Either way the result goes in the `Power words:` line.
+6. **Draft** from `templates/` (scaffold: `python3 scripts/scaffold_prompt.py --target claude --task extraction`).
+7. **Lint**: `python3 scripts/prompt_lint.py prompt.md --target claude` → fix every ERROR, justify WARNs. Use the real surface as target so the PW checks know what it can do: `claude-code`, `codex`, `gemini-cli`, `copilot-cli`, `cursor` or `agent` for agent tools; `claude`, `gpt`, `gemini` for chat; `image`, `video`, `music`, `voice` for media.
+8. **Self-review** against `11` checklist (silent) — contradictions, vague words, placeholders, ordering, injection-safe delimiting, token bloat.
+9. **Deliver** (format below). Offer 1 follow-up: "paste the bad output, I'll patch the prompt".
 
 ## Output contract (what the user sees)
-1. One-line: target model + mode + assumptions.
+1. One-line: target model + mode + assumptions. Second line: `Power words: <list> - <why>` or `Power words: none - <why>` (PW-05).
 2. **The prompt** in one fenced code block, copy-paste ready, `{{VARIABLES}}` only where the user must fill (list them under it). No placeholders like "…" or "etc."
 3. **Why it works** — max 5 bullets, model-specific, each tied to a rule ID (e.g. `CL-04`).
 4. **Test it** — 3 test inputs (normal, edge, adversarial/empty) + pass/fail criteria (`12`).
@@ -72,13 +73,14 @@ Dense, no fluff; prompt itself in the output language the task requires (English
 | Llama, Mistral, DeepSeek, Grok, Perplexity, Qwen, local models | `06` |
 | Midjourney, Flux/SD, Veo, Runway, Kling, Luma, Pika, Higgsfield, Suno, ElevenLabs (+ Sora legacy) | `07` |
 | Claude Code, Cursor, Copilot, AGENTS.md/CLAUDE.md, Windsurf | `08` |
+| Agent power words (swarm, spawn, orchestrator, worktree, model routing, advisor, compaction, self-healing, factory, evals, RSI), per-tool support, fallbacks | `14` + `templates/15-agent-orchestration.md` |
 | Blueprints by task type | `09` |
 | System vs user prompt, tools, structured outputs, RAG, agents, injection safety | `10` |
 | Anti-patterns + pre-ship checklist + lint rules | `11` |
 | Eval & iteration loop, A/B prompts, regression set | `12` |
 | Sources, verification log, freshness gate, changelog | `13` |
-| Templates | `templates/*.md` (00 intake … 14 meta-prompt) |
-| Scripts | `scripts/prompt_lint.py`, `scripts/scaffold_prompt.py` |
+| Templates | `templates/*.md` (00 intake … 14 meta-prompt, 15 agent orchestration) |
+| Scripts | `scripts/prompt_lint.py` (PW_* power-word checks), `scripts/scaffold_prompt.py` (`--target orchestration`), `scripts/test_prompt_lint.py` |
 | Ready examples (gold prompts) | `gold/gold-prompts.md`, `gold/test-cases.md` |
 
 ## Evidence grades

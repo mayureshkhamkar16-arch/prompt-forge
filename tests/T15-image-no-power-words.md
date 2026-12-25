@@ -1,0 +1,1 @@
+Over-ear headphones in matte sand finish resting on a folded wool blanket, soft window light from the right, 70mm lens, three-quarter angle, warm neutral palette with one olive accent, calm editorial mood --ar 4:5 --no text, logos, people
